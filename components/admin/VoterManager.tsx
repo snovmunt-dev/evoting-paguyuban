@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
+import CsvImport from "@/components/admin/CsvImport";
 import { supabase } from "@/lib/supabase";
 import { formatToken, type Voter } from "@/lib/types";
 
@@ -72,7 +73,7 @@ export default function VoterManager() {
   }
 
   function exportCsv() {
-    const rows = [["nomor_rumah", "token", "status"],
+    const rows = [["house_block", "token_code", "status"],
       ...voters.map((v) => [v.house_block, formatToken(v.token_code), v.has_voted ? "Sudah Vote" : "Belum Vote"])];
     // awali sel berbahaya dengan ' agar tidak dieksekusi sebagai rumus di Excel
     const csv = rows.map((r) => r.map((c) => `"${(/^[=+\-@]/.test(c) ? "'" + c : c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
@@ -96,17 +97,10 @@ export default function VoterManager() {
         <h2 className="font-bold">Tambah / Import Rumah</h2>
         <textarea className="input min-h-28 font-mono uppercase" placeholder={"Satu rumah per baris:\nA-1\nA-2"}
           aria-label="Daftar nomor rumah" value={input} onChange={(e) => setInput(e.target.value)} />
-        <label className="block text-sm font-medium">
-          atau import file CSV (kolom pertama = nomor rumah)
-          <input type="file" accept=".csv,.txt" className="mt-1 block w-full text-sm"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (f) setInput(parseHouses(await f.text()).join("\n"));
-              e.target.value = "";
-            }} />
-        </label>
         <button className="btn-primary" disabled={busy || !input.trim()}>Generate Token</button>
       </form>
+
+      <CsvImport existing={voters} onDone={(m) => { setMessage(m); load(); }} />
 
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <p className="text-sm text-slate-600">{voters.length} KK · {voted} sudah · {voters.length - voted} belum</p>
