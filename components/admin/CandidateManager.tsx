@@ -28,7 +28,15 @@ export default function CandidateManager({ data, refresh }: { data: Dashboard; r
     if (file) {
       const path = `${crypto.randomUUID()}.${file.name.split(".").pop()}`;
       const { error } = await supabase.storage.from("candidates").upload(path, file);
-      if (error) { setBusy(false); return setError(`Gagal unggah foto: ${error.message}`); }
+      if (error) {
+        setBusy(false);
+        const hint = /bucket not found/i.test(error.message)
+          ? "Penyimpanan foto belum disiapkan: jalankan supabase/storage.sql di Supabase SQL Editor. Sementara itu, tempel URL foto di kolom di bawahnya."
+          : /row-level security|unauthorized/i.test(error.message)
+            ? "Akun ini belum terdaftar sebagai panitia (cek supabase/add-admin.sql) atau jalankan ulang supabase/storage.sql."
+            : /mime|type/i.test(error.message) ? "Format foto harus JPG, PNG, atau WebP." : /size|large/i.test(error.message) ? "Ukuran foto melebihi 2 MB." : error.message;
+        return setError(`Gagal unggah foto: ${hint}`);
+      }
       photo_url = supabase.storage.from("candidates").getPublicUrl(path).data.publicUrl;
     }
     const row = { number: Number(form.number), name: form.name.trim(), photo_url, vision_mission: form.vision_mission.trim() };
