@@ -58,7 +58,8 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <p className="-mb-2 text-xs text-slate-500">Arahkan kursor ke kandidat (di HP: tekan dan tahan) untuk melihat visi dan misi.</p>
+      <div className="space-y-2">
+      <p className="text-xs leading-snug text-slate-500">Arahkan kursor ke kandidat (di HP: tekan dan tahan) untuk melihat visi dan misi.</p>
       <section className="grid gap-3 sm:grid-cols-2">
         {candidates.map((c) => (
           <CandidateInfo key={c.id} candidate={c} totalVotes={votes}
@@ -75,6 +76,7 @@ export default function DashboardPage() {
           </CandidateInfo>
         ))}
       </section>
+      </div>
 
       <section className="card">
         <h2 className="font-bold">Partisipasi per Rumah</h2>
