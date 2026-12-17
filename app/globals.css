@@ -14,3 +14,11 @@
   .alert-error { @apply rounded-xl bg-red-50 p-3 text-sm text-red-800; }
   .alert-info { @apply rounded-xl bg-amber-50 p-3 text-sm text-amber-900; }
 }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in { animation: pop-in 0.12s ease-out; }
+}

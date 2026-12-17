@@ -1,5 +1,6 @@
 "use client";
 
+import CandidateInfo from "@/components/CandidateInfo";
 import CandidatePhoto from "@/components/CandidatePhoto";
 import StatusBadge from "@/components/StatusBadge";
 import { useDashboard } from "@/lib/useDashboard";
@@ -44,11 +45,12 @@ export default function DashboardPage() {
         <h2 className="font-bold">Grafik Perolehan Suara</h2>
         <div className="mt-4 flex h-52 items-end gap-3 border-b border-slate-300">
           {candidates.map((c) => (
-            <div key={c.id} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+            <CandidateInfo key={c.id} candidate={c} totalVotes={votes} focusable={false}
+              className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
               <span className="mb-1 text-sm font-bold tabular-nums">{c.vote_count}</span>
               <div className="w-full max-w-16 rounded-t-md bg-emerald-600 transition-all duration-700"
                 style={{ height: `${(c.vote_count / max) * 85}%` }} />
-            </div>
+            </CandidateInfo>
           ))}
         </div>
         <div className="mt-2 flex gap-3 text-center text-xs font-medium text-slate-600">
@@ -56,9 +58,11 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      <p className="-mb-2 text-xs text-slate-500">Arahkan kursor ke kandidat (di HP: tekan dan tahan) untuk melihat visi dan misi.</p>
       <section className="grid gap-3 sm:grid-cols-2">
         {candidates.map((c) => (
-          <div key={c.id} className="card flex items-center gap-3">
+          <CandidateInfo key={c.id} candidate={c} totalVotes={votes}
+            className="card flex cursor-help items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
             <CandidatePhoto url={c.photo_url} name={c.name} className="size-14 shrink-0 rounded-full text-lg" />
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-emerald-700">No. {c.number}</p>
@@ -68,7 +72,7 @@ export default function DashboardPage() {
               <p className="text-2xl font-bold">{c.vote_count}</p>
               <p className="text-xs text-slate-500">{percent(c.vote_count, votes)}%</p>
             </div>
-          </div>
+          </CandidateInfo>
         ))}
       </section>
 
